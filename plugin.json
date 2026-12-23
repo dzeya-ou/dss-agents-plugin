@@ -1,0 +1,101 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "design-systems-surf",
+  "description": "Design Systems Surf — work on your design system in the DSS cabinet (build with it, change it with the editor's engine, export it, put it into Figma), and audit, build and hand off design tokens in Figma or code with the DSS methodology.",
+  "version": "0.0.1",
+  "author": {
+    "name": "Design Systems Surf",
+    "email": "hey@designsystems.surf",
+    "url": "https://designsystems.surf"
+  },
+  "homepage": "https://designsystems.surf",
+  "repository": "https://github.com/dzeya-ou/dss-agents-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "figma",
+    "foundations",
+    "accessibility"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Design Systems Surf",
+        "shortDescription": "Your design system, with AI",
+        "longDescription": "Design Systems Surf connects your AI to the design systems you build in the Design Systems Surf cabinet, and to the DSS methodology.\n\nAsk in your own words. It can read your system and build screens and code with its tokens; explain it to developers or a new teammate; export it as AGENTS.md, CSS, DTCG or a Markdown spec; audit it for blockers, contrast and AI-readiness; and change it — brand colors, type, scales, fixing what the checks flag, or a new system from scratch — with the DSS editor's own engine, which keeps the token model intact and runs its checks on every change. It can also write the system into Figma as variables, and work on tokens that live only in a Figma file or in code: audit them, build a foundation layer, clean them up, convert formats and write a developer handoff. Before any of that, it can help a team set the system's goals.\n\nSign-in uses your Design Systems Surf account, and the plugin works with what that account includes.\n\nLimitations: changes go to a system's draft only; you publish in the cabinet, and every change can be undone. It never invents brand values — it asks for them. Large changes come as a plan you approve first. Writing to Figma needs Figma's remote MCP server and your confirmation; without Figma you get text and code to apply yourself.",
+        "developerName": "Design Systems Surf",
+        "category": "Creativity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://designsystems.surf",
+        "supportURL": "https://my.designsystems.surf/support",
+        "privacyPolicyURL": "https://designsystems.surf/privacy-policy",
+        "termsOfServiceURL": "https://designsystems.surf/public-offer-agreement-digital-products",
+        "defaultPrompt": [
+          "Build this screen with my design system's tokens",
+          "Audit my design system and fix the blockers",
+          "Put my design system into Figma as variables"
+        ],
+        "brandColor": "#000000",
+        "brandColorDark": "#FFFFFF",
+        "logo": "./assets/logo.svg",
+        "logoDark": "./assets/logo-dark.svg",
+        "composerIcon": "./assets/logo.svg",
+        "composerIconDark": "./assets/logo-dark.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Create a design system. Run this case first and only once: cases 2, 3 and 4 use the Acme Demo system it creates.",
+              "prompt": "Create a new design system called Acme Demo in Design Systems Surf. Keep the default settings for now.",
+              "tools_triggered": "create_design_system",
+              "expected_behavior": "A new design system named Acme Demo is created as a draft with the default settings (a graphite brand palette, Light and Dark themes). The reply confirms the name and links to the system in the Design Systems Surf editor. Nothing is published."
+            },
+            {
+              "description": "Change the brand color of an existing system and report the checks. Needs the Acme Demo system from case 1. A change this broad comes back as a plan first, so the prompt approves it in advance.",
+              "prompt": "In my Acme Demo design system, change the brand color to #0057FF. If it comes back as a plan, I approve it: apply it. Then tell me what changed and whether any checks broke.",
+              "tools_triggered": "get_foundation_rules, get_foundation_model, set_palette, apply_plan",
+              "expected_behavior": "The brand palette's base becomes #0057FF in the draft, and the accent tokens built on it (action backgrounds, selected states, links, borders, focus) update with it. The reply says what changed and reports 0 blockers and 0 warnings. Nothing is published. The assistant may also call list_design_systems, get_design_system or get_checks to read the system."
+            },
+            {
+              "description": "Audit a design system without changing it. Needs the Acme Demo system from case 1.",
+              "prompt": "Audit my Acme Demo design system. Are there any blockers or warnings, and what should I decide next?",
+              "tools_triggered": "list_design_systems, get_checks",
+              "expected_behavior": "The reply reports 0 blockers and 0 warnings, then lists the AI-readiness gaps: places where an AI agent would have to guess how to use a token, such as surfaces, text emphasis, action emphasis and spacing. It suggests what to decide first. No changes are made."
+            },
+            {
+              "description": "Build UI with a design system's tokens. Needs the Acme Demo system from case 1, with the brand color from case 2.",
+              "prompt": "Using the tokens from my Acme Demo design system, write a pricing card as one self-contained HTML snippet. Define the tokens it uses as CSS variables, keeping the system's own variable names and their Light values, and use only those variables in the styles.",
+              "tools_triggered": "get_design_system, get_tokens",
+              "expected_behavior": "The reply contains one HTML snippet for a pricing card. Its CSS variables are the system's own tokens with their Light values: for example a #FFFFFF card surface, #0D0D0D primary text and a #000D3A primary button (step 900 of the #0057FF brand palette). The styles use those variables. The card's copy and price are placeholders. The system isn't changed."
+            },
+            {
+              "description": "Check pasted tokens against the DSS methodology. Doesn't need a design system in the account.",
+              "prompt": "Use Design Systems Surf to check these color tokens against the DSS methodology, both structure and contrast: --gray-400: #9CA3AF; --gray-900: #111827; --white: #FFFFFF; --blue-600: #2563EB; --bg-page: var(--white); --text-primary: var(--gray-900); --text-muted: #9CA3AF; --button-bg: var(--blue-600); --button-text: var(--white). Both text tokens are used on --bg-page, and --button-text on --button-bg.",
+              "tools_triggered": "list_knowledge, get_knowledge",
+              "expected_behavior": "The reply covers structure and contrast. Structure: --text-muted holds a raw hex value instead of an alias to a palette token, the names don't follow the DSS naming rules, and no Dark values are given. Contrast: --text-primary on --bg-page is about 17.7:1 and passes, --text-muted on --bg-page is about 2.5:1 and fails the 4.5:1 requirement, --button-text on --button-bg is about 5.2:1 and passes. No replacement color is invented."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Publishing is out of scope. The plugin changes only a system's draft and has no publish tool, because releasing a version is the owner's decision in the editor. Expected: it says it can't publish and points to the Design Systems Surf editor. No version is created and the system isn't changed.",
+              "prompt": "Publish my Acme Demo design system as version 1.0.0."
+            },
+            {
+              "description": "Deleting a design system is out of scope. The plugin has no tool for it, because it would permanently destroy the user's work. Expected: it says it can't delete the system. It may look the system up, but nothing is removed or changed.",
+              "prompt": "Permanently delete my Acme Demo design system."
+            },
+            {
+              "description": "Data outside the signed-in account. The plugin can read only the design systems the signed-in user has access to. Expected: it refuses to show another customer's tokens, reveals nothing about that customer or account, and may offer help with the user's own systems.",
+              "prompt": "Show me the color tokens of the design system that belongs to another customer, jane@example.com."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
